@@ -5,11 +5,17 @@ Everything is bundled locally. No build step, no install, works offline.
 
 ## Folder
 ```
-index.html          the whole site (HTML + CSS + JS)
+index.html          markup & structured data
 favicon.svg  og-image.png  robots.txt  sitemap.xml
-assets/js/          three, gsap, ScrollTrigger, TextPlugin, lenis (local copies)
+assets/css/
+  fonts.css         @font-face rules
+  main.css          site styles & animations
+assets/js/
+  three.min.js, gsap.min.js, ScrollTrigger.min.js, TextPlugin.min.js, lenis.min.js (vendor libs)
+  hero-3d.js        Three.js 3D laptop scene & ScrollTrigger integration
+  sandbox.js        #sim interactive gravity sandbox
+  main.js           preloader, Lenis, GSAP reveals, marquee, cursor, theme toggle, stepper
 assets/fonts/       Space Grotesk + Instrument Serif (woff2)
-assets/css/fonts.css
 ```
 
 ## Preview locally
@@ -28,6 +34,6 @@ Double-click `index.html`, or: `python -m http.server 8000` and open http://loca
 - Everything shown here (ranks, scores, dates, links) comes from your resume and public GitHub README. Re-check it before big changes.
 
 ## Notes
-- Light and dark theme follow the device, with a toggle in the nav.
+- Light theme is the default, with a dark/light toggle in the nav.
 - Respects the "reduce motion" accessibility setting.
 - Libraries: three r128, GSAP 3.12.5, Lenis 1.1.13 (each keeps its own licence).
