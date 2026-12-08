@@ -192,31 +192,36 @@
     addEventListener("kd-theme", build);
     c.addEventListener("pointermove", function (e) { var r = c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
     c.addEventListener("pointerleave", function () { mx = my = -999; });
+    var ptcRaf = 0;
+    function f() {
+      if (!vis || !P.length) { ptcRaf = 0; return; }
+      x.clearRect(0, 0, W, H);
+      for (var k = 0; k < P.length; k++) {
+        var p = P[k], dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        if (d2 < 9000) {
+          var d = Math.sqrt(d2) || 1, fo = (95 - d) / 95 * 4;
+          p.vx += dx / d * fo;
+          p.vy += dy / d * fo;
+        }
+        p.vx = (p.vx + (p.hx - p.x) * 0.055) * 0.85;
+        p.vy = (p.vy + (p.hy - p.y) * 0.055) * 0.85;
+        p.x += p.vx;
+        p.y += p.vy;
+        x.fillStyle = p.c;
+        x.fillRect(p.x, p.y, 2.2, 2.2);
+      }
+      ptcRaf = requestAnimationFrame(f);
+    }
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { vis = en[0].isIntersecting; if (vis && !W) build(); }).observe(c);
+      new IntersectionObserver(function (en) {
+        vis = en[0].isIntersecting;
+        if (vis && !W) build();
+        if (vis && !ptcRaf && P.length) ptcRaf = requestAnimationFrame(f);
+      }).observe(c);
     } else {
       vis = true;
+      ptcRaf = requestAnimationFrame(f);
     }
-    (function f() {
-      if (vis && P.length) {
-        x.clearRect(0, 0, W, H);
-        for (var k = 0; k < P.length; k++) {
-          var p = P[k], dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
-          if (d2 < 9000) {
-            var d = Math.sqrt(d2) || 1, fo = (95 - d) / 95 * 4;
-            p.vx += dx / d * fo;
-            p.vy += dy / d * fo;
-          }
-          p.vx = (p.vx + (p.hx - p.x) * 0.055) * 0.85;
-          p.vy = (p.vy + (p.hy - p.y) * 0.055) * 0.85;
-          p.x += p.vx;
-          p.y += p.vy;
-          x.fillStyle = p.c;
-          x.fillRect(p.x, p.y, 2.2, 2.2);
-        }
-      }
-      requestAnimationFrame(f);
-    })();
   })();
 
   /* ---------- theme toggle ---------- */

@@ -59,7 +59,10 @@
   addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
   document.addEventListener("mouseleave", function () { mx = my = -1e4; });
 
-  (function f(now) {
+  var sRaf = 0;
+  function f(now) {
+    if (document.hidden) { sRaf = 0; return; }
+    var f0 = performance.now();
     var dt = Math.min(0.033, (now - last) / 1000 || 0.016);
     last = now;
     var op = Math.max(0, 1 - S.fade);
@@ -113,6 +116,15 @@
       }
       x.globalAlpha = 1;
     }
-    requestAnimationFrame(f);
-  })(performance.now());
+    var fMs = performance.now() - f0;
+    if (fMs > 16) {
+      setTimeout(function () { if (!document.hidden) sRaf = requestAnimationFrame(f); else sRaf = 0; }, 80);
+    } else {
+      sRaf = requestAnimationFrame(f);
+    }
+  }
+  sRaf = requestAnimationFrame(f);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !sRaf) { last = performance.now(); sRaf = requestAnimationFrame(f); }
+  });
 })();
