@@ -30,10 +30,10 @@
 
   function intro() {
     if (window.gsap && !reduce) {
-      gsap.from(".hero .tag,.hero h1,.hero .role,.hero .lead,.hero .row", { y: 40, opacity: 0, filter: "blur(10px)", stagger: 0.1, duration: 1.1, ease: "expo.out", delay: 0.15 });
-      gsap.to(S, { intro: 0, duration: 2.2, ease: "power3.inOut" });
-      gsap.to(S, { open: 1, duration: 2.0, ease: "power3.inOut", delay: 0.3 });
-      gsap.to(S, { glow: 1, duration: 1.3, delay: 1.3 });
+      gsap.from(".hero .tag,.hero h1,.hero .role,.hero .lead,.hero .row", { y: 28, opacity: 0, stagger: 0.08, duration: 0.75, ease: "expo.out", delay: 0.05, clearProps: "transform" });
+      gsap.to(S, { intro: 0, duration: 2.0, ease: "power3.inOut" });
+      gsap.to(S, { open: 1, duration: 1.8, ease: "power3.inOut", delay: 0.2 });
+      gsap.to(S, { glow: 1, duration: 1.1, delay: 1.0 });
     } else {
       S.intro = 0;
       S.open = 1;
@@ -105,7 +105,6 @@
       lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
       if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-      gsap.ticker.lagSmoothing(0);
       document.querySelectorAll('a[href^="#"]').forEach(function (a) {
         if (a.id === "em-link") return;
         a.addEventListener("click", function (e) {
@@ -126,7 +125,7 @@
       ab.innerHTML = ab.innerHTML.replace(/(<[^>]+>)|([^\s<]+)/g, function (m, t, w) {
         return t ? t : '<span class="wd">' + w + "</span>";
       });
-      gsap.fromTo("#about .wd", { opacity: 0.15 }, { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: "#about .lead", start: "top 80%", end: "bottom 45%", scrub: true } });
+      gsap.fromTo("#about .wd", { opacity: 0.55 }, { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: "#about .lead", start: "top 80%", end: "bottom 45%", scrub: true } });
       gsap.utils.toArray("#skills .card").forEach(function (e, i) {
         gsap.from(e, { x: i % 2 ? 40 : -40, rotate: i % 2 ? 3 : -3, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: e, start: "top 90%" } });
       });
