@@ -5,12 +5,12 @@
 
   /* ---------- preloader ---------- */
   var T0 = performance.now(), pre = $("#pre"), c = 0, finished = false;
-  var fallbackTimer = setTimeout(done, 3000);
+  var fallbackTimer = setTimeout(done, 1500);
   var iv = setInterval(function () {
-    c = Math.min(100, Math.round((performance.now() - T0) / 6));
+    c = Math.min(100, Math.round((performance.now() - T0) / 2.5));
     if (pre) pre.textContent = c;
     if (c >= 100) done();
-  }, 30);
+  }, 25);
 
   function done() {
     if (finished) return;
@@ -20,7 +20,7 @@
     if (pre) {
       pre.style.pointerEvents = "none";
       if (window.gsap && !reduce) {
-        gsap.to(pre, { yPercent: -100, duration: 0.7, ease: "power4.inOut", onComplete: function () { pre.remove(); } });
+        gsap.to(pre, { yPercent: -100, duration: 0.4, ease: "power4.inOut", onComplete: function () { pre.remove(); } });
       } else {
         pre.remove();
       }
@@ -125,7 +125,7 @@
       ab.innerHTML = ab.innerHTML.replace(/(<[^>]+>)|([^\s<]+)/g, function (m, t, w) {
         return t ? t : '<span class="wd">' + w + "</span>";
       });
-      gsap.fromTo("#about .wd", { opacity: 0.55 }, { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: "#about .lead", start: "top 80%", end: "bottom 45%", scrub: true } });
+      gsap.fromTo("#about .wd", { opacity: 0.85 }, { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: "#about .lead", start: "top 80%", end: "bottom 45%", scrub: true } });
       gsap.utils.toArray("#skills .card").forEach(function (e, i) {
         gsap.from(e, { x: i % 2 ? 40 : -40, rotate: i % 2 ? 3 : -3, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: e, start: "top 90%" } });
       });

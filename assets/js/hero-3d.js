@@ -402,8 +402,17 @@
         rafId = requestAnimationFrame(loop);
         return;
       }
+      var r0 = performance.now();
       R.render(sc, cam);
-      rafId = requestAnimationFrame(loop);
+      var rMs = performance.now() - r0;
+      if (rMs > 24) {
+        setTimeout(function () {
+          if (!document.hidden) rafId = requestAnimationFrame(loop);
+          else rafId = 0;
+        }, Math.min(180, Math.round(rMs * 2)));
+      } else {
+        rafId = requestAnimationFrame(loop);
+      }
     }
     rafId = requestAnimationFrame(loop);
     document.addEventListener("visibilitychange", function () {
