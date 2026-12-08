@@ -51,7 +51,7 @@
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     if (!reduce) {
-      gsap.utils.toArray(".rv").forEach(function (e) {
+      gsap.utils.toArray(".rv:not(h2)").forEach(function (e) {
         gsap.from(e, { scrollTrigger: { trigger: e, start: "top 88%" }, y: 44, opacity: 0, duration: 0.8, ease: "power3.out" });
       });
       var mm = gsap.matchMedia();
@@ -137,12 +137,11 @@
     if (window.gsap && window.ScrollTrigger && !reduce) {
       document.querySelectorAll("main h2").forEach(function (h) {
         gsap.from(h, {
-          y: 24,
-          opacity: 0,
-          duration: 0.75,
+          y: 18,
+          duration: 0.65,
           ease: "power3.out",
           clearProps: "transform",
-          scrollTrigger: { trigger: h, start: "top 92%", once: true }
+          scrollTrigger: { trigger: h, start: "top 96%", once: true }
         });
       });
     }
