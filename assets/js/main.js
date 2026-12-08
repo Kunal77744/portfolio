@@ -107,11 +107,15 @@
       gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
       gsap.ticker.lagSmoothing(0);
       document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        if (a.id === "em-link") return;
         a.addEventListener("click", function (e) {
           var id = a.getAttribute("href");
-          if (id.length > 1 && $(id)) {
+          if (id && id.length > 1 && id.charAt(0) === "#" && $(id)) {
             e.preventDefault();
             lenis.scrollTo(id, { offset: -60, duration: 1.4 });
+            if (window.history && history.replaceState) {
+              history.replaceState(null, "", id);
+            }
           }
         });
       });
@@ -132,14 +136,14 @@
   (function () {
     if (window.gsap && window.ScrollTrigger && !reduce) {
       document.querySelectorAll("main h2").forEach(function (h) {
-        var t = h.textContent;
-        h.innerHTML = t.split(" ").map(function (w) {
-          return '<span aria-hidden="true" style="display:inline-block;white-space:nowrap">' + w.split("").map(function (ch) {
-            return '<span class="ch" aria-hidden="true" style="display:inline-block">' + ch + "</span>";
-          }).join("") + "</span>";
-        }).join(" ");
-        h.setAttribute("aria-label", t);
-        gsap.from(h.querySelectorAll(".ch"), { yPercent: 110, rotate: 6, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.025, scrollTrigger: { trigger: h, start: "top 88%" } });
+        gsap.from(h, {
+          y: 24,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: h, start: "top 92%", once: true }
+        });
       });
     }
   })();
@@ -279,6 +283,99 @@
       } else {
         t25.classList.add("go");
       }
+    }
+  })();
+
+  /* ---------- mobile/tablet nav menu ---------- */
+  (function () {
+    var toggle = $("#nav-toggle"), menu = $("#nav-menu");
+    if (!toggle || !menu) return;
+    var nav = toggle.closest("nav") || menu.parentElement;
+
+    function setOpen(open) {
+      menu.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function closeMenu() {
+      if (menu.classList.contains("open")) setOpen(false);
+    }
+
+    toggle.addEventListener("click", function () {
+      setOpen(!menu.classList.contains("open"));
+    });
+
+    menu.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeMenu();
+    });
+
+    document.addEventListener("click", function (e) {
+      if (nav && !nav.contains(e.target)) closeMenu();
+    });
+  })();
+
+  /* ---------- obfuscated email & copy ---------- */
+  (function () {
+    function buildEmail(el) {
+      if (!el) return "";
+      var u = el.getAttribute("data-u") || "";
+      var d = el.getAttribute("data-d") || "";
+      return u && d ? u + "@" + d : "";
+    }
+
+    var emLink = $("#em-link");
+    if (emLink) {
+      function syncMailto() {
+        var email = buildEmail(emLink);
+        if (email) emLink.setAttribute("href", "mailto:" + email);
+      }
+      emLink.addEventListener("focus", syncMailto);
+      emLink.addEventListener("pointerenter", syncMailto);
+      emLink.addEventListener("click", syncMailto);
+    }
+
+    var emCopy = $("#em-copy");
+    if (emCopy) {
+      var origText = emCopy.textContent;
+      var copyTimer = null;
+
+      function showCopied() {
+        emCopy.textContent = "Copied!";
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          emCopy.textContent = origText;
+        }, 2000);
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) showCopied();
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      emCopy.addEventListener("click", function () {
+        var email = buildEmail(emCopy) || buildEmail(emLink);
+        if (!email) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(showCopied, function () {
+            fallbackCopy(email);
+          });
+        } else {
+          fallbackCopy(email);
+        }
+      });
     }
   })();
 })();
